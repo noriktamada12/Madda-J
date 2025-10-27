@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencatat Pengeluaran</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .voice-section {
+            background: #ffffff;
+            border: 2px solid #e5e5e5;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+        }
+
+        .voice-section:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        .mic-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        .mic-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button.recording {
+            background: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .voice-status {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+
+        .voice-transcript {
+            text-align: center;
+            color: #1a1a1a;
+            font-size: 16px;
+            font-weight: 500;
+            min-height: 24px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 20px;
+            border: 2px solid #1a1a1a;
+            background: #ffffff;
+            color: #1a1a1a;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn:hover {
+            background: #1a1a1a;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e5e5e5;
+            background: #ffffff;
+            color: #666;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-btn.active {
+            background: #1a1a1a;
+            color: white;
+            border-color: #1a1a1a;
+        }
+
+        .filter-btn:hover {
+            border-color: #1a1a1a;
+        }
+
+        .table-container {
+            background: #ffffff;
+            border: 2px solid #e5e5e5;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9f9f9;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1a1a1a;
+            border-bottom: 2px solid #e5e5e5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .summary {
+            background: #1a1a1a;
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .voice-section {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 12px 8px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Madda J</h1>
+            <p class="subtitle">Money Notes</p>
+        </header>
+
+        <div class="voice-section">
+            <button class="mic-button" id="micBtn"></button>
+            <div class="voice-status" id="voiceStatus">Klik mikrofon untuk mulai</div>
+            <div class="voice-transcript" id="voiceTranscript"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" id="addManualBtn">Tambah Manual</button>
+            <button class="btn btn-danger" id="resetBtn">Reset Semua</button>
+        </div>
+
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">Semua</button>
+            <button class="filter-btn" data-filter="daily">Harian</button>
+            <button class="filter-btn" data-filter="monthly">Bulanan</button>
+            <button class="filter-btn" data-filter="yearly">Tahunan</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Hari</th>
+                        <th>Keterangan</th>
+                        <th>Jumlah</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="expenseTable">
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <div>Belum ada pengeluaran tercatat</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-label">Total Harian</div>
+                <div class="summary-value" id="dailyTotal">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Total Bulanan</div>
+                <div class="summary-value" id="monthlyTotal">Rp 0</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Total Tahunan</div>
+                <div class="summary-value" id="yearlyTotal">Rp 0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="manualModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Tambah Pengeluaran Manual</h2>
+            <form id="manualForm">
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="manualDesc" placeholder="Contoh: Kopi" required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="manualAmount" placeholder="Contoh: 5000" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn" id="cancelBtn">Batal</button>
+                    <button type="submit" class="btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let currentFilter = 'all';
+        let recognition;
+
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'id-ID';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onstart = () => {
+                    document.getElementById('micBtn').classList.add('recording');
+                    document.getElementById('voiceStatus').textContent = 'Mendengarkan...';
+                    document.getElementById('voiceTranscript').textContent = '';
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.toLowerCase();
+                    document.getElementById('voiceTranscript').textContent = transcript;
+                    processVoiceInput(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    document.getElementById('voiceStatus').textContent = 'Error: ' + event.error;
+                    document.getElementById('micBtn').classList.remove('recording');
+                };
+
+                recognition.onend = () => {
+                    document.getElementById('micBtn').classList.remove('recording');
+                    document.getElementById('voiceStatus').textContent = 'Klik mikrofon untuk mulai';
+                };
+            } else {
+                document.getElementById('voiceStatus').textContent = 'Browser tidak mendukung voice recognition';
+            }
+        }
+
+        function processVoiceInput(text) {
+            const patterns = [
+                /(?:catat pengeluaran|pengeluaran|catat)\s+(\d+(?:\s*ribu|\s*juta)?)\s+(?:untuk|buat)?\s*(.+)/i,
+                /(.+?)\s+(\d+(?:\s*ribu|\s*juta)?)/i,
+                /(\d+(?:\s*ribu|\s*juta)?)\s+(.+)/i
+            ];
+
+            let amount = 0;
+            let description = '';
+
+            for (const pattern of patterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    let amountStr = match[1];
+                    description = match[2];
+
+                    if (match[1].match(/\d/)) {
+                        amountStr = match[1];
+                        description = match[2];
+                    } else {
+                        description = match[1];
+                        amountStr = match[2];
+                    }
+
+                    const numMatch = amountStr.match(/(\d+(?:\.\d+)?)\s*(ribu|juta)?/i);
+                    if (numMatch) {
+                        let num = parseFloat(numMatch[1]);
+                        const unit = numMatch[2] ? numMatch[2].toLowerCase() : '';
+                        
+                        if (unit === 'ribu') num *= 1000;
+                        else if (unit === 'juta') num *= 1000000;
+                        
+                        amount = num;
+                    }
+
+                    description = description.trim().replace(/^(untuk|buat)\s+/i, '');
+                    break;
+                }
+            }
+
+            if (amount > 0 && description) {
+                addExpense(description, amount);
+                document.getElementById('voiceStatus').textContent = '✅ Berhasil ditambahkan!';
+            } else {
+                document.getElementById('voiceStatus').textContent = '❌ Format tidak dikenali. Coba lagi.';
+            }
+        }
+
+        function addExpense(description, amount) {
+            const now = new Date();
+            const expense = {
+                id: Date.now(),
+                date: now.toISOString(),
+                description: description,
+                amount: amount
+            };
+
+            expenses.push(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            renderExpenses();
+        }
+
+        function deleteExpense(id) {
+            const index = expenses.findIndex(e => e.id === id);
+            if (index > -1) {
+                expenses.splice(index, 1);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                renderExpenses();
+            }
+        }
+
+        function resetAll() {
+            if (confirm('Yakin ingin menghapus semua data?')) {
+                expenses.length = 0;
+                localStorage.removeItem('expenses');
+                renderExpenses();
+            }
+        }
+
+        function filterExpenses() {
+            const now = new Date();
+            const today = now.toDateString();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            return expenses.filter(expense => {
+                const expenseDate = new Date(expense.date);
+                
+                if (currentFilter === 'daily') {
+                    return expenseDate.toDateString() === today;
+                } else if (currentFilter === 'monthly') {
+                    return expenseDate.getMonth() === currentMonth && 
+                           expenseDate.getFullYear() === currentYear;
+                } else if (currentFilter === 'yearly') {
+                    return expenseDate.getFullYear() === currentYear;
+                }
+                return true;
+            });
+        }
+
+        function calculateTotals() {
+            const now = new Date();
+            const today = now.toDateString();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            let dailyTotal = 0;
+            let monthlyTotal = 0;
+            let yearlyTotal = 0;
+
+            expenses.forEach(expense => {
+                const expenseDate = new Date(expense.date);
+                
+                if (expenseDate.toDateString() === today) {
+                    dailyTotal += expense.amount;
+                }
+                if (expenseDate.getMonth() === currentMonth && 
+                    expenseDate.getFullYear() === currentYear) {
+                    monthlyTotal += expense.amount;
+                }
+                if (expenseDate.getFullYear() === currentYear) {
+                    yearlyTotal += expense.amount;
+                }
+            });
+
+            document.getElementById('dailyTotal').textContent = formatCurrency(dailyTotal);
+            document.getElementById('monthlyTotal').textContent = formatCurrency(monthlyTotal);
+            document.getElementById('yearlyTotal').textContent = formatCurrency(yearlyTotal);
+        }
+
+        function formatCurrency(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        function renderExpenses() {
+            const tbody = document.getElementById('expenseTable');
+            const filtered = filterExpenses();
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <div>Belum ada pengeluaran tercatat</div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filtered.sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .map(expense => {
+                        const date = new Date(expense.date);
+                        const dayName = days[date.getDay()];
+                        const dateStr = date.toLocaleDateString('id-ID', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric'
+                        });
+
+                        return `
+                            <tr>
+                                <td>${dateStr}</td>
+                                <td>${dayName}</td>
+                                <td>${expense.description}</td>
+                                <td>${formatCurrency(expense.amount)}</td>
+                                <td>
+                                    <button class="delete-btn" onclick="deleteExpense(${expense.id})">🗑️</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+            }
+
+            calculateTotals();
+        }
+
+        document.getElementById('micBtn').addEventListener('click', () => {
+            if (recognition) {
+                recognition.start();
+            }
+        });
+
+        document.getElementById('addManualBtn').addEventListener('click', () => {
+            document.getElementById('manualModal').classList.add('active');
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            document.getElementById('manualModal').classList.remove('active');
+            document.getElementById('manualForm').reset();
+        });
+
+        document.getElementById('manualForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const description = document.getElementById('manualDesc').value;
+            const amount = parseFloat(document.getElementById('manualAmount').value);
+
+            addExpense(description, amount);
+            document.getElementById('manualModal').classList.remove('active');
+            document.getElementById('manualForm').reset();
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderExpenses();
+            });
+        });
+
+        initSpeechRecognition();
+        renderExpenses();
+    </script>
+</body>
+</html>
